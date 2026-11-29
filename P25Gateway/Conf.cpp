@@ -53,6 +53,7 @@ m_lookupTime(0U),
 m_voiceEnabled(true),
 m_voiceLanguage("en_GB"),
 m_voiceDirectory(),
+m_voiceAnnounceStatic(true),
 m_logDisplayLevel(0U),
 m_logMQTTLevel(0U),
 m_mqttAddress("127.0.0.1"),
@@ -189,6 +190,8 @@ bool CConf::read()
 				m_voiceLanguage = value;
 			else if (::strcmp(key, "Directory") == 0)
 				m_voiceDirectory = value;
+			else if (::strcmp(key, "AnnounceStatic") == 0)
+				m_voiceAnnounceStatic = ::atoi(value) == 1;
 		} else if (section == SECTION::LOG) {
 			if (::strcmp(key, "MQTTLevel") == 0)
 				m_logMQTTLevel = (unsigned int)::atoi(value);
@@ -330,6 +333,11 @@ std::string CConf::getVoiceLanguage() const
 std::string CConf::getVoiceDirectory() const
 {
 	return m_voiceDirectory;
+}
+
+bool CConf::getVoiceAnnounceStatic() const
+{
+	return m_voiceAnnounceStatic;
 }
 
 unsigned int CConf::getLogDisplayLevel() const
