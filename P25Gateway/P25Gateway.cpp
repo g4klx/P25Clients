@@ -436,6 +436,8 @@ int CP25Gateway::run()
 				dstTG |= (buffer[2U] << 8)  & 0x00FF00U;
 				dstTG |= (buffer[3U] << 0)  & 0x0000FFU;
 				if (dstTG != m_currentTG.m_id) {
+					bool wasDynamic = m_currentTG.isUsed() && !m_currentIsStatic;
+
 					if (m_currentTG.isUsed()) {
 						std::string callsign = lookup->find(srcId);
 						LogMessage("Unlinking from reflector %u by %s", m_currentTG.m_id, callsign.c_str());
@@ -493,7 +495,9 @@ int CP25Gateway::run()
 						m_hangTimer.stop();
 					}
 
-					if (m_voice != nullptr) {
+					// Static talkgroups are always linked: announced only when
+					// AnnounceStatic is on or a dynamic talkgroup is involved
+					if (m_voice != nullptr && (m_conf.getVoiceAnnounceStatic() || wasDynamic || !m_currentIsStatic)) {
 						if (m_currentTG.isEmpty())
 							m_voice->unlinked();
 						else
@@ -656,6 +660,8 @@ void CP25Gateway::writeCommand(const std::string& command)
 			tg = (unsigned int)std::stoi(command.substr(10));
 
 		if (tg != m_currentTG.m_id) {
+			bool wasDynamic = m_currentTG.isUsed() && !m_currentIsStatic;
+
 			if (m_currentTG.isUsed()) {
 				LogMessage("Unlinked from reflector %u by remote command", m_currentTG.m_id);
 				writeJSONUnlinked("remote");
@@ -711,7 +717,9 @@ void CP25Gateway::writeCommand(const std::string& command)
 				m_hangTimer.stop();
 			}
 
-			if (m_voice != nullptr) {
+			// Static talkgroups are always linked: announced only when
+			// AnnounceStatic is on or a dynamic talkgroup is involved
+			if (m_voice != nullptr && (m_conf.getVoiceAnnounceStatic() || wasDynamic || !m_currentIsStatic)) {
 				if (m_currentTG.isEmpty())
 					m_voice->unlinked();
 				else
