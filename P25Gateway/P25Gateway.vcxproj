@@ -166,6 +166,7 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="APRSWriter.h" />
     <ClInclude Include="Conf.h" />
     <ClInclude Include="DMRLookup.h" />
     <ClInclude Include="Log.h" />
@@ -184,6 +185,7 @@
     <ClInclude Include="Voice.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="APRSWriter.cpp" />
     <ClCompile Include="Conf.cpp" />
     <ClCompile Include="DMRLookup.cpp" />
     <ClCompile Include="Log.cpp" />

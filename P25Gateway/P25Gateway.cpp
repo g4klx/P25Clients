@@ -1,5 +1,5 @@
 /*
-*   Copyright (C) 2016-2025 by Jonathan Naylor G4KLX
+*   Copyright (C) 2016-2026 by Jonathan Naylor G4KLX
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -542,7 +542,13 @@ int CP25Gateway::run()
 		unsigned int ms = stopWatch.elapsed();
 		stopWatch.start();
 
-		m_reflectors->clock(ms);
+		if (m_reflectors->clock(ms)) {
+			for (auto& it : m_staticTGs) {
+				CP25Reflector* refl = m_reflectors->find(it.m_id);
+				if (refl != nullptr)
+					it = *refl;
+			}
+		}
 
 		if (m_voice != nullptr)
 			m_voice->clock(ms);

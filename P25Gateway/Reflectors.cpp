@@ -1,5 +1,5 @@
 /*
-*   Copyright (C) 2016,2018,2020,2025 by Jonathan Naylor G4KLX
+*   Copyright (C) 2016,2018,2020,2025,2026 by Jonathan Naylor G4KLX
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -125,14 +125,17 @@ CP25Reflector* CReflectors::find(unsigned int id)
 	return nullptr;
 }
 
-void CReflectors::clock(unsigned int ms)
+bool CReflectors::clock(unsigned int ms)
 {
 	m_timer.clock(ms);
 
 	if (m_timer.isRunning() && m_timer.hasExpired()) {
-		load();
+		bool ret = load();
 		m_timer.start();
+		return ret;
 	}
+
+	return false;
 }
 
 void CReflectors::remove()

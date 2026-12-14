@@ -1,5 +1,5 @@
 /*
-*   Copyright (C) 2016,2018,2020,2025 by Jonathan Naylor G4KLX
+*   Copyright (C) 2016,2018,2020,2025,2026 by Jonathan Naylor G4KLX
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -110,7 +110,7 @@ public:
 
 	CP25Reflector* find(unsigned int id);
 
-	void clock(unsigned int ms);
+	bool clock(unsigned int ms);
 
 private:
 	std::string  m_hostsFile1;
