@@ -274,7 +274,11 @@ bool CReflectors::parseHosts(const std::string& fileName)
 				refl->IPv6.m_addr    = addr_v6;
 				refl->IPv6.m_addrLen = addrLen_v6;
 				m_reflectors.push_back(refl);
+			} else {
+				LogWarning("Unknown address family for %s", host.c_str());
 			}
+		} else {
+			LogWarning("Unable to resolve the address of %s", host.c_str());
 		}
 	}
 
