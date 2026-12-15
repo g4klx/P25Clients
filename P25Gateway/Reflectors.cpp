@@ -230,8 +230,8 @@ bool CReflectors::parseHosts(const std::string& fileName)
 		if (p1 == nullptr || p2 == nullptr || p3 == nullptr)
 			continue;
 
-		unsigned short tg = (unsigned short)::atoi(p1);
-		std::string host = std::string(p2);
+		unsigned short tg   = (unsigned short)::atoi(p1);
+		std::string host    = std::string(p2);
 		unsigned short port = (unsigned short)::atoi(p3);
 
 		if (tg > 0xFFFFU) {
@@ -239,32 +239,42 @@ bool CReflectors::parseHosts(const std::string& fileName)
 			continue;
 		}
 
-		sockaddr_storage addr;
-		unsigned int addrLen;
-		if (CUDPSocket::lookup(host, port, addr, addrLen) == 0) {
-			CP25Reflector* refl = nullptr;
-			switch (addr.ss_family) {
-			case AF_INET:
-				refl = new CP25Reflector;
-				refl->m_id           = tg;
-				refl->IPv4.m_addr    = addr;
-				refl->IPv4.m_addrLen = addrLen;
-				m_reflectors.push_back(refl);
-				break;
-			case AF_INET6:
-				refl = new CP25Reflector;
-				refl->m_id           = tg;
-				refl->IPv6.m_addr    = addr;
-				refl->IPv6.m_addrLen = addrLen;
-				m_reflectors.push_back(refl);
-				break;
-			default:
-				LogWarning("Unknown address family for %s", host.c_str());
-				break;
+		struct addrinfo hints;
+		::memset(&hints, 0, sizeof(hints));
+		hints.ai_family   = AF_UNSPEC;
+		hints.ai_socktype = SOCK_DGRAM;
+		hints.ai_flags    = AI_NUMERICSERV;
+
+		std::string portstr  = std::to_string(port);
+		struct addrinfo* res = nullptr;
+
+		if (::getaddrinfo(host.c_str(), portstr.c_str(), &hints, &res) == 0) {
+			sockaddr_storage addr_v4    = sockaddr_storage();
+			unsigned int     addrLen_v4 = 0U;
+			sockaddr_storage addr_v6    = sockaddr_storage();
+			unsigned int     addrLen_v6 = 0U;
+
+			for (struct addrinfo* rp = res; rp != nullptr; rp = rp->ai_next) {
+				if ((rp->ai_family == AF_INET) && (addrLen_v4 == 0U)) {
+					addrLen_v4 = (unsigned int)rp->ai_addrlen;
+					::memcpy(&addr_v4, rp->ai_addr, addrLen_v4);
+				} else if ((rp->ai_family == AF_INET6) && (addrLen_v6 == 0U)) {
+					addrLen_v6 = (unsigned int)rp->ai_addrlen;
+					::memcpy(&addr_v6, rp->ai_addr, addrLen_v6);
+				}
 			}
-		}
-		else {
-			LogWarning("Unable to resolve the address of %s", host.c_str());
+
+			::freeaddrinfo(res);
+
+			if ((addrLen_v4 > 0U) || (addrLen_v6 > 0U)) {
+				CP25Reflector* refl = new CP25Reflector;
+				refl->m_id           = tg;
+				refl->IPv4.m_addr    = addr_v4;
+				refl->IPv4.m_addrLen = addrLen_v4;
+				refl->IPv6.m_addr    = addr_v6;
+				refl->IPv6.m_addrLen = addrLen_v6;
+				m_reflectors.push_back(refl);
+			}
 		}
 	}
 
