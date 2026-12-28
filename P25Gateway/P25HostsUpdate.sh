@@ -24,6 +24,14 @@
 #
 P25HOSTS=/path/to/P25Hosts.json
 
+#
+# DVRef (https://dvref.com/) asks who downloads its reflector list: your
+# callsign, and an email address or web page where you can be reached. Left
+# empty, the contact is your callsign's page on QRZ.com.
+#
+CALLSIGN=
+CONTACT=
+
 ###############################################################################
 #
 # Do not edit below here
@@ -37,7 +45,30 @@ then
 	exit 1
 fi
 
-# Download P25Hosts.json file
-curl --fail --silent -S -L -o  ${P25HOSTS} -A "P25Gateway - G4KLX" https://hostfiles.refcheck.radio/P25Hosts.json
+if [ -z "${CALLSIGN}" ]
+then
+	echo "Set CALLSIGN at the top of this script" 1>&2
+	exit 1
+fi
+
+if [ -z "${CONTACT}" ]
+then
+	CONTACT=https://www.qrz.com/db/${CALLSIGN}
+fi
+
+# Download the P25Hosts.json file from DVRef, which allows one download every
+# six hours. The current file is only replaced by a complete new one.
+TMPFILE=$(mktemp) || exit 1
+
+if curl --fail --silent -S -L -o ${TMPFILE} -A "P25Gateway/1.0 (G4KLX)" \
+	-H "X-DVRef-Callsign: ${CALLSIGN}" -H "X-DVRef-Contact: ${CONTACT}" \
+	https://dvref.com/api/v2/p25/reflectors/
+then
+	chmod 644 ${TMPFILE}
+	mv -f ${TMPFILE} ${P25HOSTS}
+else
+	rm -f ${TMPFILE}
+	exit 1
+fi
 
 exit 0
